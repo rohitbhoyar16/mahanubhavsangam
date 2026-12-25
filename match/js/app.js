@@ -2,12 +2,13 @@ import { S, hydrate, photo, details } from './state.js';
 import { t, lang, setLang, LANGS } from './i18n.js';
 import { $, $$, html, put, icon, toast, busy, errorText, confirmBox, sheet, dots } from './ui.js';
 import { setDirectory } from './data.js';
-import { configured, supabaseApi } from './api.js';
+import { configured, googleReady, supabaseApi } from './api.js';
 import { onboarding, editProfile, naamRecorder } from './setup.js';
 import { discover, forYou, resetDeck } from './discover.js';
 import { chats, paintList, onMessage, onReaction, onSignal, refreshThread, closeThread, openId } from './chat.js';
 
-const app = $('#app'), demo = new URLSearchParams(location.search).has('demo');
+const app = $('#app'), demo = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('demo');   // for testing on your own computer only
+let ready = demo;
 const logo = '../mahanubhav-logo.png';
 const langs = () => html`<div class="langs" role="group" aria-label="${t('Language')}">${LANGS.map(([k, s, full]) => html`<button data-lang="${k}" class="${k === lang() ? 'on' : ''}" aria-pressed="${k === lang()}" title="${full}" lang="${k}">${s}</button>`)}</div>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === lang()) return; setLang(b.dataset.lang); if (S.me) S.api.call('save_settings', { d: { lang: lang() } }).catch(() => {}); redraw(); });
@@ -19,7 +20,7 @@ function signin(note) {
   view = 'signin';
   put(app, html`<main class="welcome"><div class="wtop"><a href="../index.html" class="brand"><img src="${logo}" alt=""><b>${t('Mahanubhav Sangam')}</b></a>${langs()}</div>
     <div class="wmid"><div class="seal big" aria-hidden="true">${[0, 1, 2, 3, 4].map(() => html`<i></i>`)}</div><h1>${t('Meet someone who knows the five names by heart.')}</h1><p>${t('Sangam Match is for people of the Mahanubhav Panth looking for a life partner. Every member records the Pancha-Naama-Smarana, and matches vouch for one another.')}</p>
-    ${configured || demo ? html`<button class="btn google" data-in><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.2-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.5z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 010-9.2l-8-6.2a24 24 0 000 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>${demo ? t('Try the demo') : t('Continue with Google')}</button>` : html`<p class="soon">${t('Opening soon.')}</p><a class="btn" href="?demo=1">${t('Try the demo')}</a>`}
+    ${ready ? html`<button class="btn google" data-in><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.2-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.5z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 010-9.2l-8-6.2a24 24 0 000 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>${demo ? t('Try the demo') : t('Continue with Google')}</button>` : html`<p class="soon">${t('Opening soon.')}</p>`}
     <p class="fine">${demo ? t('Demo with made-up people. Nothing leaves this browser.') : html`${t('For adults of legal marriage age only.')} <a href="../privacy.html">${t('Privacy Policy')}</a> · <a href="../child-safety-standards.html">${t('Child safety')}</a>`}</p>${note && html`<p class="fine">${note}</p>`}</div></main>`);
   const b = $('[data-in]', app); if (b) b.onclick = () => busy(b, async () => { S.api ??= await makeApi(); await S.api.signIn(); if (S.api.demo) await enter(); });
 }
@@ -94,6 +95,6 @@ async function enter() {
   if (S.me) return startApp(); startSetup();
 }
 (async () => {
-  setLang(lang()); if (!configured && !demo) return signin();
+  setLang(lang()); if (!demo) ready = configured && await googleReady(); if (!ready && !demo) return signin();
   try { S.api = await makeApi(); if (S.api.uid) await enter(); else signin(); } catch (e) { console.error(e); signin(errorText(e)); }
 })();

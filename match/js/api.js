@@ -3,6 +3,12 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 export const configured = !!(SUPABASE_URL && SUPABASE_KEY);
 
+// Is Google sign-in switched on in Supabase? The sign-in button waits for this.
+export async function googleReady() {
+  try { const r = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout?.(6000) }); return !r.ok || !!(await r.json()).external?.google; }
+  catch { return true; }
+}
+
 function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }); }
 
 export async function supabaseApi() {

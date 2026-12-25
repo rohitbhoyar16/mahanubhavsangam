@@ -132,16 +132,16 @@ create table if not exists public.reports (
 );
 
 -- ───────────────────────── Internal helpers ─────────────────────────
-create or replace function private.years(d date) returns int language sql stable as
+create or replace function private.years(d date) returns int language sql stable set search_path = '' as
 $$ select date_part('year', age(current_date, d))::int $$;
 
 create or replace function private.km(a1 double precision, o1 double precision, a2 double precision, o2 double precision)
-returns int language sql immutable as $$
+returns int language sql immutable set search_path = '' as $$
   select greatest(1, round(12742 * asin(least(1, sqrt(
     power(sin(radians(a2-a1)/2),2) + cos(radians(a1))*cos(radians(a2))*power(sin(radians(o2-o1)/2),2))))))::int $$;
 
 -- True when filter k is not set, or v is one of its chosen values
-create or replace function private.picked(f jsonb, k text, v text) returns boolean language sql immutable as $$
+create or replace function private.picked(f jsonb, k text, v text) returns boolean language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(f->k) is distinct from 'array' then true
               when jsonb_array_length(f->k) = 0 then true
               else coalesce((f->k) ? v, false) end $$;
