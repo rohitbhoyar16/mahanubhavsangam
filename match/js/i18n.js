@@ -286,8 +286,8 @@ Thank you. Your vote is saved.|धन्यवाद। आपका वोट �
 Language|भाषा|भाषा
 Sangam Match|संगम मैच|संगम मॅच
 Mahanubhav Sangam|महानुभाव संगम|महानुभाव संगम
-Meet someone who knows the five names by heart.|उनसे मिलिए, जिन्हें पाँचों नाम कंठस्थ हैं।|ज्यांना पाचही नावे मुखोद्गत आहेत, त्यांना भेटा.
-Sangam Match is for people of the Mahanubhav Panth looking for a life partner. Every member records the Pancha-Naama-Smarana, and matches vouch for one another.|संगम मैच महानुभाव पंथ के उन लोगों के लिए है जो जीवनसाथी खोज रहे हैं। हर सदस्य पंचनाम स्मरण रिकॉर्ड करता है और मैच एक-दूसरे का समर्थन करते हैं।|संगम मॅच हे जोडीदार शोधणाऱ्या महानुभाव पंथीयांसाठी आहे. प्रत्येक सदस्य पंचनाम स्मरण रेकॉर्ड करतो आणि मॅच एकमेकांना दुजोरा देतात.
+Find a life partner from your own Panth.|अपने पंथ का जीवनसाथी खोजिए।|आपल्या पंथातला जोडीदार शोधा.
+Sangam Match is for people of the Mahanubhav Panth looking for a life partner.|संगम मैच महानुभाव पंथ के उन लोगों के लिए है जो जीवनसाथी खोज रहे हैं।|संगम मॅच हे जोडीदार शोधणाऱ्या महानुभाव पंथीयांसाठी आहे.
 Try the demo|डेमो देखें|डेमो पाहा
 Continue with Google|Google से आगे बढ़ें|Google ने पुढे जा
 Opening soon.|जल्द शुरू हो रहा है।|लवकरच सुरू होत आहे.
