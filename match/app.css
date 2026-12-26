@@ -20,7 +20,7 @@ small{font-size:13.5px;color:var(--soft)}[hidden]{display:none!important}
 .link{color:var(--maroon);text-decoration:underline;min-height:44px;align-self:center}.red{color:var(--red)!important}
 .round{width:54px;height:54px;border-radius:50%;background:var(--paper);display:grid;place-items:center;border:1px solid var(--line);color:var(--soft);flex:none;transition:transform .12s}.round:active{transform:scale(.92)}
 .badge{background:var(--maroon);color:#fff;font:600 12px/20px 'Mukta';min-width:20px;padding:0 6px;border-radius:10px;text-align:center}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}.brand img{width:36px;height:36px;border-radius:50%}.brand b{font:400 19px var(--disp);color:var(--deep);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}.brand img{width:36px;height:36px}.brand b{font:400 19px var(--disp);color:var(--deep);white-space:nowrap}
 .langs{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--paper);flex:none}.langs button{min-width:42px;height:34px;border-radius:999px;font-weight:600;font-size:14px;color:var(--soft)}.langs .on{background:var(--maroon);color:#fff}
 
 /* The five names: one dot each */

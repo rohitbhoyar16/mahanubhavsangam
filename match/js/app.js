@@ -9,7 +9,7 @@ import { chats, paintList, onMessage, onReaction, onSignal, refreshThread, close
 
 const app = $('#app'), demo = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('demo');   // for testing on your own computer only
 let ready = demo;
-const logo = '../mahanubhav-logo.png';
+const logo = '../logo.svg';
 const langs = () => html`<div class="langs" role="group" aria-label="${t('Language')}">${LANGS.map(([k, s, full]) => html`<button data-lang="${k}" class="${k === lang() ? 'on' : ''}" aria-pressed="${k === lang()}" title="${full}" lang="${k}">${s}</button>`)}</div>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === lang()) return; setLang(b.dataset.lang); if (S.me) S.api.call('save_settings', { d: { lang: lang() } }).catch(() => {}); redraw(); });
 
