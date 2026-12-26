@@ -155,40 +155,34 @@
   .step h3{font-size:18px;margin-bottom:10px;}
   .step p{font-size:15px;color:var(--ink-soft);}
 
-  /* ===== App download ===== */
-  .app-band{
-    background:var(--maroon-deep);
-    color:var(--cream);
-    border-radius:6px;
-    padding:64px 56px;
-    display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;
-    position:relative;overflow:hidden;
+  /* ===== Sangam Match ===== */
+  .btn-big{padding:17px 34px;font-size:18px;}
+  .btn-gold{background:var(--gold-light);color:var(--maroon-deep);}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,0.3);}
+  .app-note{font-size:15px;font-weight:600;color:var(--ink-soft);padding:12px 6px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;}
+  #sangam-match{padding-bottom:0;scroll-margin-top:60px;}
+  .match-band{
+    background:var(--maroon-deep);color:var(--cream);border-radius:14px;overflow:hidden;
+    display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;padding:0 64px;
   }
-  .app-band::after{
-    content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;
-    border:1px solid rgba(217,178,103,0.35);
-  }
-  .app-band h2{color:#fff;font-size:34px;margin-bottom:16px;}
-  .app-band p{color:#E8D9C4;font-size:16px;max-width:460px;margin-bottom:30px;}
-  .store-buttons{display:flex;gap:14px;flex-wrap:wrap;}
-  .store-btn{
-    display:flex;align-items:center;gap:12px;
-    background:#fff;color:var(--ink);padding:12px 20px;border-radius:8px;
-    min-width:190px; border:1px solid transparent; transition: opacity .2s, transform .18s;
-  }
-  .store-btn:hover{transform:translateY(-2px);}
-  .store-btn .icon{font-size:26px;line-height:1;}
-  .store-btn .txt small{display:block;font-size:11px;color:var(--ink-soft);}
-  .store-btn .txt strong{display:block;font-size:15.5px;}
-  .store-btn.disabled{opacity:0.5;cursor:not-allowed;background:transparent;border:1px dashed rgba(255,255,255,0.5);color:#fff;}
-  .store-btn.disabled .txt small{color:#cbb8a2;}
-  .qr-card{
-    justify-self:end; background:#fff; border-radius:8px;padding:18px;text-align:center;width:170px;
-  }
-  .qr-card .qr{width:100%;aspect-ratio:1;background:
-      repeating-linear-gradient(45deg, var(--ink) 0 4px, #fff 4px 8px);
-      opacity:0.12; border-radius:4px; margin-bottom:10px;}
-  .qr-card span{font-size:12px;color:var(--ink-soft);}
+  .match-band > div{padding:68px 0;}
+  .match-band .five{display:flex;gap:10px;margin-bottom:24px;}
+  .match-band .five i{width:15px;height:15px;border-radius:50%;background:var(--gold-light);}
+  .match-band h2{color:#fff;font-size:42px;margin-bottom:18px;max-width:520px;}
+  .match-band p{color:#EEDFC8;font-size:18px;max-width:520px;margin-bottom:22px;}
+  .match-band ul{list-style:none;margin-bottom:34px;}
+  .match-band li{position:relative;padding-left:26px;margin-bottom:9px;font-size:16.5px;color:#F6EAD6;}
+  .match-band li::before{content:"";position:absolute;left:2px;top:.56em;width:9px;height:9px;border-radius:50%;background:var(--gold-light);}
+  .match-band figure{align-self:end;justify-self:center;height:520px;overflow:hidden;margin-top:56px;}
+  .match-band figure img{display:block;width:300px;height:auto;border:9px solid #1B0C0A;border-radius:40px;}
+
+  /* ===== App: coming soon ===== */
+  .app-soon{display:flex;justify-content:space-between;align-items:center;gap:24px 40px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:10px;padding:26px 30px;}
+  .app-soon h2{font-size:22px;margin-bottom:4px;}
+  .app-soon p{font-size:15.5px;color:var(--ink-soft);}
+  .app-soon a{color:var(--maroon);font-weight:600;text-decoration:underline;}
+  .soon-tags{display:flex;gap:10px;flex-wrap:wrap;}
+  .soon-tags span{border:1px solid var(--line);border-radius:20px;padding:5px 14px;font-size:13.5px;font-weight:600;}
 
   /* ===== Store / Products ===== */
   .store-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
@@ -260,8 +254,10 @@
     .hero h1{font-size:38px;}
     .about-grid{grid-template-columns:1fr;gap:36px;}
     .steps{grid-template-columns:1fr 1fr;}
-    .app-band{grid-template-columns:1fr;padding:44px 28px;}
-    .qr-card{display:none;}
+    .match-band{grid-template-columns:1fr;gap:0;padding:0 28px;}
+    .match-band > div{padding:46px 0 0;}
+    .match-band h2{font-size:33px;}
+    .match-band figure{height:400px;margin-top:38px;}
     .store-grid{grid-template-columns:1fr 1fr;}
     .quote-grid{grid-template-columns:1fr;}
     .footer-grid{grid-template-columns:1fr;gap:30px;}
@@ -272,6 +268,14 @@
     .store-grid{grid-template-columns:1fr;}
     .hero-stats{gap:22px;flex-wrap:wrap;}
     .hero h1{font-size:32px;}
+    .nav-cta{padding:9px 14px;font-size:13.5px;white-space:nowrap;}
+    .nav{padding:12px 16px;gap:10px;}
+    .brand img{width:40px;height:40px;}
+    .brand-name{line-height:1.15;}
+    .brand-name{font-size:17px;}
+    .brand-name span{display:none;}
+    .hero-actions .btn{width:100%;justify-content:center;}
+    .match-band .btn{width:100%;justify-content:center;}
     section{padding:60px 0;}
   }
   @media (prefers-reduced-motion: reduce){
@@ -292,13 +296,12 @@
       <ul>
         <li><a href="#about">About</a></li>
         <li><a href="#how">How it works</a></li>
-        <li><a href="https://play.google.com/store/apps/details?id=com.mahanubhav.sangam" target="_blank" rel="noopener">Get the app</a></li>
-        <li><a href="match/">Sangam Match</a></li>
+        <li><a href="#sangam-match">Sangam Match</a></li>
         <li><a href="#store">Store</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
-    <a href="https://play.google.com/store/apps/details?id=com.mahanubhav.sangam" class="nav-cta">Download App</a>
+    <a href="match/" class="nav-cta">Open Sangam Match</a>
     <button class="menu-btn" aria-label="Menu">&#9776;</button>
   </div>
 </header>
@@ -314,8 +317,8 @@
         <h1>Find a life partner who shares your <em>path, your Pantha, and your faith.</em></h1>
         <p class="lede">Mahanubhav Sangam is a matrimony space built only for the Mahanubhav Panthiya samaj — where Chakradhar Swami's teachings, shared customs, and family values are the starting point, not an afterthought.</p>
         <div class="hero-actions">
-          <a href="https://play.google.com/store/apps/details?id=com.mahanubhav.sangam" class="btn btn-primary">Download the app</a>
-          <a href="match/" class="btn btn-ghost">Open Sangam Match</a>
+          <a href="match/" class="btn btn-primary btn-big">Open Sangam Match</a>
+          <a href="#app" class="app-note">The app is coming soon</a>
         </div>
         <div class="hero-stats">
           <div><strong>100%</strong><span>Community-only members</span></div>
@@ -327,6 +330,26 @@
         <div class="emblem-ring">
           <img src="mahanubhav-logo.png" alt="Mahanubhav Sangam logo">
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANGAM MATCH -->
+  <section id="sangam-match">
+    <div class="wrap">
+      <div class="match-band">
+        <div>
+          <div class="five" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <h2>Sangam Match is open. Start in your browser.</h2>
+          <p>Meet people of the Mahanubhav Panth who are looking for a life partner. Every member records the Pancha-Naama-Smarana, and only the people they match with can watch it.</p>
+          <ul>
+            <li>Sign in with Google and build your profile</li>
+            <li>Swipe, match and chat with photos, videos and voice messages</li>
+            <li>Use it in English, Hindi or Marathi</li>
+          </ul>
+          <a href="match/" class="btn btn-gold btn-big">Open Sangam Match</a>
+        </div>
+        <figure><img src="sangam-match-preview.webp" width="560" height="1120" alt="The Discover screen of Sangam Match with a sample profile" loading="lazy"></figure>
       </div>
     </div>
   </section>
@@ -367,39 +390,26 @@
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow-mark"><span class="rule"></span><span>Getting started</span></div>
-        <h2>From download to rishta, in four steps</h2>
+        <h2>From sign-in to rishta, in four steps</h2>
       </div>
       <div class="steps">
-        <div class="step"><span class="num">01</span><h3>Download &amp; register</h3><p>Get the app and create a profile for yourself or on behalf of your family.</p></div>
-        <div class="step"><span class="num">02</span><h3>Add your details</h3><p>Share gotra, Panth lineage, education, and family background in a guided form.</p></div>
-        <div class="step"><span class="num">03</span><h3>Browse &amp; shortlist</h3><p>Search within the samaj by location, gaddi, age, and profession.</p></div>
-        <div class="step"><span class="num">04</span><h3>Connect with families</h3><p>Send a request; contact details are shared only once both sides agree.</p></div>
+        <div class="step"><span class="num">01</span><h3>Sign in with Google</h3><p>Open Sangam Match on any phone or computer. There is nothing to install.</p></div>
+        <div class="step"><span class="num">02</span><h3>Build your profile</h3><p>Add your photos, education, work, village, family and the name and place of your Guru.</p></div>
+        <div class="step"><span class="num">03</span><h3>Record your smarana</h3><p>Say the Pancha-Naama-Smarana on camera. Only your matches can watch it and confirm the names.</p></div>
+        <div class="step"><span class="num">04</span><h3>Match and talk</h3><p>When you both like each other, a private chat opens between you.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- APP DOWNLOAD -->
+  <!-- APP: COMING SOON -->
   <section id="app">
     <div class="wrap">
-      <div class="app-band">
+      <div class="app-soon">
         <div>
-          <h2>Carry the sangam in your pocket</h2>
-          <p>Mahanubhav Sangam is live on the Play Store today. The iOS app is on its way — tap below to be notified the day it lands on the App Store.</p>
-          <div class="store-buttons">
-            <a href="https://play.google.com/store/apps/details?id=com.mahanubhav.sangam" class="store-btn" id="playstore-link" target="_blank" rel="noopener">
-              <span class="icon">&#9654;</span>
-              <span class="txt"><small>Get it on</small><strong>Google Play</strong></span>
-            </a>
-            <a href="#" class="store-btn disabled" aria-disabled="true" onclick="return false;">
-              <span class="icon">&#63743;</span>
-              <span class="txt"><small>Coming soon to</small><strong>App Store</strong></span>
-            </a>
-          </div>
+          <h2>The app is on its way</h2>
+          <p>We are still building it. Until then, <a href="match/">use Sangam Match in your browser</a>.</p>
         </div>
-        <div class="qr-card">
-          <div class="qr"></div>
-          <span>Scan to install on Android</span>
-        </div>
+        <p class="soon-tags"><span>Android: coming soon</span><span>iPhone: coming soon</span></p>
       </div>
     </div>
   </section>
@@ -517,7 +527,7 @@
           <li><a href="#how">How it works</a></li>
           <li><a href="match/">Sangam Match</a></li>
           <li><a href="#store">Store</a></li>
-          <li><a href="https://play.google.com/store/apps/details?id=com.mahanubhav.sangam" target="_blank" rel="noopener">Download app</a></li>
+          <li><a href="#app">The app (coming soon)</a></li>
         </ul>
       </div>
       <div>
@@ -537,9 +547,6 @@
 </footer>
 
 <script>
-  // Play Store link placeholder — replace href with your live listing.
-  document.getElementById('playstore-link').setAttribute('href', 'https://play.google.com/store/apps/details?id=com.mahanubhav.sangam');
-
   function notifyMe(e){
     e.preventDefault();
     document.getElementById('form-msg').style.display = 'block';
