@@ -1,7 +1,8 @@
 // English is the key. Each line: English, Hindi, Marathi.
 export const LANGS = [['en', 'EN', 'English'], ['hi', 'हिं', 'हिन्दी'], ['mr', 'म', 'मराठी']];
 const T = `
-No smarana video yet|अभी स्मरण वीडियो नहीं है|अजून स्मरण व्हिडिओ नाही
+Names recorded|नाम रिकॉर्ड किए|नावे रेकॉर्ड केली
+Names not recorded|नाम रिकॉर्ड नहीं किए|नावे रेकॉर्ड केली नाहीत
 Not yet endorsed|अभी समर्थन नहीं मिला|अजून दुजोरा नाही
 {yes} of {all} matches say correct|{all} में से {yes} मैच ने सही बताया|{all} पैकी {yes} मॅचनी बरोबर सांगितले
 Endorsed by 1 match|1 मैच का समर्थन|1 मॅचचा दुजोरा
@@ -159,7 +160,7 @@ Record again|फिर रिकॉर्ड करें|पुन्हा र
 Use this video|यही वीडियो लें|हाच व्हिडिओ वापरा
 Your smarana is saved.|आपका स्मरण सहेजा गया।|तुमचे स्मरण जतन झाले.
 One step left|एक कदम बाकी|एक पायरी बाकी
-Record your Pancha-Naama-Smarana to meet other members. Everyone here has done it.|दूसरे सदस्यों से मिलने के लिए अपना पंचनाम स्मरण रिकॉर्ड करें। यहाँ सबने किया है।|इतर सदस्यांना भेटण्यासाठी तुमचे पंचनाम स्मरण रेकॉर्ड करा. इथे सर्वांनी केले आहे.
+Record your Pancha-Naama-Smarana to meet other members. Until then your profile shows “Names not recorded”.|दूसरे सदस्यों से मिलने के लिए अपना पंचनाम स्मरण रिकॉर्ड करें। तब तक आपके प्रोफ़ाइल पर “नाम रिकॉर्ड नहीं किए” दिखेगा।|इतर सदस्यांना भेटण्यासाठी तुमचे पंचनाम स्मरण रेकॉर्ड करा. तोपर्यंत तुमच्या प्रोफाइलवर “नावे रेकॉर्ड केली नाहीत” असे दिसेल.
 Record now|अभी रिकॉर्ड करें|आता रेकॉर्ड करा
 Your profile is being reviewed|आपकी प्रोफ़ाइल की जाँच हो रही है|तुमच्या प्रोफाइलची तपासणी सुरू आहे
 Several members reported it, so it is hidden for now. Write to us if this is a mistake.|कई सदस्यों ने शिकायत की है, इसलिए यह अभी छिपी है। गलती हो तो हमें लिखें।|अनेक सदस्यांनी तक्रार केली, म्हणून ते सध्या लपवले आहे. चूक असल्यास आम्हाला लिहा.
@@ -300,7 +301,7 @@ Demo with made-up people|काल्पनिक लोगों वाला �
 See how others see me|दूसरों को मैं कैसे दिखता/दिखती हूँ|इतरांना मी कसा/कशी दिसतो
 {yes} of {all} matches say your names are correct.|{all} में से {yes} मैच ने आपके नाम सही बताए।|{all} पैकी {yes} मॅचनी तुमची नावे बरोबर सांगितली.
 Your video is saved. Your matches can now confirm it.|आपका वीडियो सहेजा गया है। अब आपके मैच पुष्टि कर सकते हैं।|तुमचा व्हिडिओ जतन झाला आहे. आता तुमचे मॅच खात्री करू शकतात.
-Record it to appear in Discover.|“खोजें” में दिखने के लिए इसे रिकॉर्ड करें।|“शोध” मध्ये दिसण्यासाठी हे रेकॉर्ड करा.
+Record it to meet other members. Until then your profile shows “Names not recorded”.|दूसरे सदस्यों से मिलने के लिए इसे रिकॉर्ड करें। तब तक आपके प्रोफ़ाइल पर “नाम रिकॉर्ड नहीं किए” दिखेगा।|इतर सदस्यांना भेटण्यासाठी हे रेकॉर्ड करा. तोपर्यंत तुमच्या प्रोफाइलवर “नावे रेकॉर्ड केली नाहीत” असे दिसेल.
 A new video starts again with no votes.|नए वीडियो पर वोट फिर शून्य से शुरू होंगे।|नवीन व्हिडिओची मते पुन्हा शून्यापासून सुरू होतील.
 Privacy|गोपनीयता|गोपनीयता
 Show when I am online and last seen|मेरा ऑनलाइन और पिछली बार देखे जाने का समय दिखाएँ|मी ऑनलाइन कधी आहे आणि शेवटी कधी होतो ते दाखवा

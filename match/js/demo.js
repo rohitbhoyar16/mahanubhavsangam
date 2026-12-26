@@ -41,7 +41,7 @@ const PEOPLE = [
   const [name, gender, age, city, distance_km, education, occupation_type, job_title, income_lpa, category, caste, subcaste, mother_tongue, interests, guru_place, yes, no, about] = r;
   return { id: 'p' + i, name, gender, age, city, distance_km, education, occupation_type, job_title, income_lpa, category, caste, subcaste, mother_tongue, interests, guru_place, about,
     guru_name: 'Sample Guru', upadesh: 'Yes', last_sthan: 'Riddhapur', religion: 'Hindu', diet: 'Pure veg', smoking: 'Never', drinking: 'Never', marital_status: 'Never married', family_type: i % 2 ? 'Joint family' : 'Nuclear family',
-    height_cm: gender === W ? 155 + i * 2 : 160 + i, naam: { has: true, yes, no }, is_new: i % 4 === 1,
+    height_cm: gender === W ? 155 + i * 2 : 160 + i, naam: i % 5 === 1 ? { has: false, yes: 0, no: 0 } : { has: true, yes, no }, is_new: i % 4 === 1,
     photos: [`d:${i}:0`, `d:${i}:1`, `d:${i}:2`] };
 });
 const REPLIES = ['Dandavat pranam! 🙏', 'That sounds lovely. Where is your family from?', 'Haha, true 😄', 'I will be at Riddhapur next month. Do you go often?', 'My parents would like to speak with yours, if you are comfortable.', 'Yes! Tell me more.', 'Good question… let me think 🤔'];

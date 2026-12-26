@@ -29,12 +29,11 @@ const P = {
 };
 export const icon = (n, size = 22) => new Safe(`<svg class="i i-${n}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`);
 
-// Five dots, one for each name. They fill as matches confirm the smarana.
+// Badge on every profile: has this member recorded the names or not. Matches' confirmations stand beside it.
 export function dots(naam, big) {
-  const yes = naam?.yes || 0, no = naam?.no || 0;
-  const text = !naam?.has ? t('No smarana video yet') : !yes && !no ? t('Not yet endorsed')
-    : no ? t('{yes} of {all} matches say correct', { yes, all: yes + no }) : yes === 1 ? t('Endorsed by 1 match') : t('Endorsed by {n} matches', { n: yes });
-  return html`<span class="naam ${big ? 'big' : ''} ${yes > no ? 'ok' : ''}"><span class="five" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => html`<i class="${i < yes ? 'on' : ''}"></i>`)}</span>${text}</span>`;
+  const has = !!naam?.has, yes = naam?.yes || 0, no = naam?.no || 0;
+  const note = !has ? '' : no ? t('{yes} of {all} matches say correct', { yes, all: yes + no }) : yes === 1 ? t('Endorsed by 1 match') : yes ? t('Endorsed by {n} matches', { n: yes }) : big ? t('Not yet endorsed') : '';
+  return html`<span class="naam ${big ? 'big' : ''}"><span class="nrec ${has ? 'on' : 'off'}">${icon(has ? 'check' : 'x', 16)}${t(has ? 'Names recorded' : 'Names not recorded')}</span>${note && html`<span>${note}</span>`}</span>`;
 }
 
 export function toast(msg, action, fn) {

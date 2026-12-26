@@ -309,7 +309,6 @@ create or replace function private.candidates(f jsonb, strict boolean) returns s
 language sql stable security definer set search_path = '' as $$
   select p.* from public.profiles p, public.profiles me
   where me.id = auth.uid() and p.id <> me.id and not p.hidden and not p.paused and not me.hidden
-    and exists (select 1 from public.naam_videos v where v.user_id = p.id)   -- no video, no place in Discover
     and (me.looking_for = 'All' or p.gender = me.looking_for)
     and (p.looking_for = 'All' or p.looking_for = me.gender)
     and not exists (select 1 from public.swipes s where s.swiper = me.id and s.target = p.id)
