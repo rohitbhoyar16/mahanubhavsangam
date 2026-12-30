@@ -20,6 +20,10 @@ export const OPTIONS = {
   interests: [['Kirtan','कीर्तन'],['Pravachan','प्रवचन'],['Reading granths','ग्रंथ पढ़ना','ग्रंथ वाचन'],['Pilgrimage','तीर्थयात्रा'],['Seva','सेवा'],['Meditation','ध्यान'],['Yoga','योग'],['Reading','पढ़ना','वाचन'],['Writing','लेखन'],['Music','संगीत'],['Singing','गायन'],['Dancing','नृत्य'],['Cooking','खाना बनाना','स्वयंपाक'],['Travel','यात्रा','प्रवास'],['Trekking','ट्रेकिंग'],['Photography','फोटोग्राफी'],['Films','फिल्में','चित्रपट'],['Theatre','नाटक'],['Cricket','क्रिकेट'],['Kabaddi','कबड्डी'],['Fitness','फिटनेस'],['Gardening','बागवानी'],['Farming','खेती','शेती'],['Art','कला'],['Technology','तकनीक','तंत्रज्ञान'],['Gaming','गेमिंग'],['Fashion','फैशन','फॅशन'],['Animals','पशु प्रेम','प्राणीप्रेम'],['Volunteering','समाजसेवा'],['Business','व्यवसाय']],
 };
 
+// Zodiac signs. In English the moon sign shows its Indian name first, such as Kanya (Virgo).
+OPTIONS.sun_sign = OPTIONS.moon_sign = [['Aries','मेष'],['Taurus','वृषभ'],['Gemini','मिथुन'],['Cancer','कर्क'],['Leo','सिंह'],['Virgo','कन्या'],['Libra','तुला','तूळ'],['Scorpio','वृश्चिक'],['Sagittarius','धनु'],['Capricorn','मकर'],['Aquarius','कुंभ'],['Pisces','मीन']];
+const RASHI = { Aries: 'Mesha', Taurus: 'Vrishabha', Gemini: 'Mithuna', Cancer: 'Karka', Leo: 'Simha', Virgo: 'Kanya', Libra: 'Tula', Scorpio: 'Vrishchika', Sagittarius: 'Dhanu', Capricorn: 'Makara', Aquarius: 'Kumbha', Pisces: 'Meena' };
+
 export const SUBCASTE = {
   Kunbi: [['Tirole','तिरोले','तिरळे'],['Khaire','खैरे'],['Khedule','खेडुले'],['Dhanoje','धनोजे'],['Bawane','बावने'],['Jhade','झाडे'],['Ghatole','घाटोले','घाटोळे'],['Leva','लेवा'],['Lonari','लोणारी'],['Wandhekar','वांढेकर']],
   Maratha: [['96 Kuli','९६ कुली','९६ कुळी'],['Deshmukh','देशमुख'],['Maratha-Kunbi','मराठा-कुनबी','मराठा-कुणबी']],
@@ -54,7 +58,8 @@ export function choices(kind, parent = '') {
 
 let index;
 export function label(kind, value) {
-  if (value == null || value === '' || lang() === 'en') return value;
+  if (value == null || value === '') return value;
+  if (lang() === 'en') return kind === 'moon_sign' && RASHI[value] ? `${RASHI[value]} (${value})` : value;
   if (!index) { index = {}; for (const [k, rows] of [...Object.entries(OPTIONS), ['subcaste', Object.values(SUBCASTE).flat()]])
     for (const r of rows) index[k + '|' + r[0]] = r; }
   const r = index[kind + '|' + value];

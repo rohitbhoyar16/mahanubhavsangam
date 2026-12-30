@@ -3,6 +3,7 @@ import { S, hydrate, photo, details, openProfile, where, work, income, height } 
 import { t } from './i18n.js';
 import { $, $$, html, put, make, icon, toast, busy, errorText, pickFrom, dots, sheet } from './ui.js';
 import { label, INCOME } from './data.js';
+import { fitFlags, hasMust } from './partner.js';
 
 let deck = [], last = null, loading;
 export const resetDeck = () => { deck = []; };
@@ -10,10 +11,12 @@ export const resetDeck = () => { deck = []; };
 const gate = () => !S.me.naam?.has ? html`<div class="empty"><div class="seal" aria-hidden="true">${[0, 1, 2, 3, 4].map(() => html`<i></i>`)}</div><h2>${t('One step left')}</h2><p>${t('Record your Pancha-Naama-Smarana to meet other members. Until then your profile shows “Names not recorded”.')}</p><a class="btn" href="#naam">${t('Record now')}</a></div>`
   : S.me.hidden ? html`<div class="empty"><h2>${t('Your profile is being reviewed')}</h2><p>${t('Several members reported it, so it is hidden for now. Write to us if this is a mistake.')}</p><a class="btn ghost" href="mailto:mahanubhavsangam@gmail.com">mahanubhavsangam@gmail.com</a></div>` : null;
 
+const loosen = () => hasMust() && html`<p>${t('Your “Must match” expectations also hide people.')}</p><a class="btn ghost" href="#partner">${t('Change expectations')}</a>`;
+
 const card = p => html`<article class="card" data-id="${p.id}"><div class="pics">${(p.photos || []).map((_, i) => photo(p, i, i ? '' : 'on'))}</div>
   ${p.photos?.length > 1 && html`<div class="ticks">${p.photos.map((_, i) => html`<i class="${i ? '' : 'on'}"></i>`)}</div>`}
   <span class="stamp yes">${t('Like')}</span><span class="stamp no">${t('Pass')}</span>
-  <div class="cap">${p.is_new && html`<span class="new">${t('New here')}</span>`}<h2>${p.name}, ${p.age}</h2><p>${icon('pin', 17)} ${where(p)}</p>${work(p) && html`<p>${icon('work', 17)} ${work(p)}</p>`}<p class="tags"><span>${label('caste', p.caste)}</span><span>${label('education', p.education)}</span><span>${label('diet', p.diet)}</span></p>${dots(p.naam)}
+  <div class="cap"><div class="flags">${p.is_new && html`<span class="new">${t('New here')}</span>`}${fitFlags(p)}</div><h2>${p.name}, ${p.age}</h2><p>${icon('pin', 17)} ${where(p)}</p>${work(p) && html`<p>${icon('work', 17)} ${work(p)}</p>`}<p class="tags"><span>${label('caste', p.caste)}</span><span>${label('education', p.education)}</span><span>${label('diet', p.diet)}</span></p>${dots(p.naam)}
   <button class="ib info" aria-label="${t('See full profile')}">${icon('info', 26)}</button></div></article>`;
 
 export async function discover(root) {
@@ -26,7 +29,7 @@ export async function discover(root) {
   const show = () => {
     if (!box.isConnected) return;
     $('.discover', root).classList.toggle('none', !deck.length);
-    if (!deck.length) { put(side, ''); return put(box, html`<div class="empty"><h2>${t('That is everyone for now')}</h2><p>${t('New members join all the time. Widening your filters can bring more people.')}</p><button class="btn" data-filter>${t('Change filters')}</button></div>`); }
+    if (!deck.length) { put(side, ''); return put(box, html`<div class="empty"><h2>${t('That is everyone for now')}</h2><p>${t('New members join all the time. Widening your filters can bring more people.')}</p><button class="btn" data-filter>${t('Change filters')}</button>${loosen()}</div>`); }
     put(box, html`${deck.slice(0, 3).reverse().map(card)}`); hydrate(box);
     if (matchMedia('(min-width:1100px)').matches) { put(side, html`<h2>${t('About {n}', { n: deck[0].name })}</h2>${details(deck[0], { photos: false })}`); side.scrollTop = 0; }
     drag(box.lastElementChild);
@@ -63,7 +66,7 @@ export function matched(p, id) {
   hydrate(d);
 }
 
-const why = r => { const [k, n] = r.split(':'); return { guru_place: t('Same place of Guru'), interests: n === '1' ? t('1 shared interest') : t('{n} shared interests', { n }), city: t('Same city'), near: t('Lives nearby'), education: t('Same education'), tongue: t('Same mother tongue'), diet: t('Same diet') }[k]; };
+const why = r => { const [k, n] = r.split(':'); return { fit: t('{n}% match', { n }), guru_place: t('Same place of Guru'), interests: n === '1' ? t('1 shared interest') : t('{n} shared interests', { n }), city: t('Same city'), near: t('Lives nearby'), education: t('Same education'), tongue: t('Same mother tongue'), diet: t('Same diet') }[k]; };
 
 export async function forYou(root) {
   const g = gate(); if (g) return put(root, g);
@@ -76,7 +79,7 @@ export async function forYou(root) {
   const small = p => html`<article class="tile" data-id="${p.id}"><button class="open" aria-label="${t('See full profile')}: ${p.name}">${photo(p)}<div class="cap"><h3>${p.name}, ${p.age}</h3><p>${where(p)}</p></div></button><div class="why">${p.reasons.slice(0, 2).map(x => html`<span>${why(x)}</span>`)}${!p.reasons.length && html`<span>${work(p)}</span>`}</div><div class="tnaam">${dots({ has: p.naam?.has })}</div><div class="two"><button data-no aria-label="${t('Pass')}">${icon('x')}</button><button data-yes aria-label="${t('Like')}">${icon('heart')}</button></div></article>`;
   put(root, html`<div class="foryou"><h1>${t('For you')}</h1>${r.likes > 0 && html`<a class="likes" href="#discover">${icon('heart', 26)}<span><b>${r.likes === 1 ? t('1 person has liked you') : t('{n} people have liked you', { n: r.likes })}</b>${t('They appear early in Discover. Like them back to match.')}</span></a>`}
     ${rows.map(([h, l]) => html`<section><h2>${h}</h2><div class="tiles">${l.map(small)}</div></section>`)}
-    ${!rows.length && html`<div class="empty"><h2>${t('That is everyone for now')}</h2><p>${t('New members join all the time. Widening your filters can bring more people.')}</p></div>`}</div>`);
+    ${!rows.length && html`<div class="empty"><h2>${t('That is everyone for now')}</h2><p>${t('New members join all the time. Widening your filters can bring more people.')}</p>${loosen()}</div>`}</div>`);
   hydrate(root);
   root.onclick = e => { const b = e.target.closest('button'), a = e.target.closest('.tile'); if (!b || !a) return; const p = r.people.find(x => x.id === a.dataset.id);
     const go = liked => busy(b, async () => { const x = await S.api.call('swipe', { p_target: p.id, p_liked: liked }); deck = deck.filter(q => q.id !== p.id); a.classList.add('gone'); setTimeout(() => a.remove(), 250); if (x.match_id) { matched(p, x.match_id); S.refreshMatches(); } else if (liked) toast(t('You liked {n}.', { n: p.name })); });

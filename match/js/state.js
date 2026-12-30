@@ -1,6 +1,7 @@
 import { $$ , html, icon, dots, sheet, toast, busy, errorText, confirmBox, $, put } from './ui.js';
 import { t, locale } from './i18n.js';
 import { label, INCOME } from './data.js';
+import { fitBox } from './partner.js';
 
 export const S = { api: null, me: null, matches: [], render: () => {}, refreshMatches: async () => {} };
 
@@ -37,9 +38,10 @@ export function details(p, { photos = true } = {}) {
   return html`<div class="details">
     ${dots(p.naam, true)}
     ${p.about && html`<p class="about">${p.about}</p>`}
+    ${fitBox(p)}
     <section><h3>${t('Faith')}</h3><dl>${row(t('Guru'), p.guru_name)}${row(t('Place of Guru'), label('guru_place', p.guru_place))}${row(t('Upadesh taken'), label('upadesh', p.upadesh))}${row(t('Last sthan visited'), p.last_sthan)}</dl></section>
     ${photos && p.photos?.[1] && photo(p, 1, 'wide')}
-    <section><h3>${t('Basics')}</h3><dl>${row(t('Height'), p.height_cm && height(p.height_cm))}${row(t('Marital status'), label('marital_status', p.marital_status))}${row(t('Mother tongue'), label('mother_tongue', p.mother_tongue))}${row(t('Diet'), label('diet', p.diet))}${row(t('Smoking'), label('smoking', p.smoking))}${row(t('Drinking'), label('drinking', p.drinking))}</dl></section>
+    <section><h3>${t('Basics')}</h3><dl>${row(t('Height'), p.height_cm && height(p.height_cm))}${row(t('Marital status'), label('marital_status', p.marital_status))}${row(t('Mother tongue'), label('mother_tongue', p.mother_tongue))}${row(t('Sun sign (Western)'), label('sun_sign', p.sun_sign))}${row(t('Moon sign (Rashi)'), label('moon_sign', p.moon_sign))}${row(t('Diet'), label('diet', p.diet))}${row(t('Smoking'), label('smoking', p.smoking))}${row(t('Drinking'), label('drinking', p.drinking))}</dl></section>
     <section><h3>${t('Education and work')}</h3><dl>${row(t('Education'), label('education', p.education))}${row(t('Type of work'), label('occupation_type', p.occupation_type))}${row(t('Job'), [p.job_title, p.company].filter(Boolean).join(', '))}${row(t('Income'), income(p.income_lpa))}</dl></section>
     ${photos && p.photos?.[2] && photo(p, 2, 'wide')}
     <section><h3>${t('Community and family')}</h3><dl>${row(t('Religion'), label('religion', p.religion))}${row(t('Category'), label('category', p.category))}${row(t('Caste'), label('caste', p.caste))}${row(t('Subcaste'), label('subcaste', p.subcaste))}${row(t('Gotra'), p.gotra)}${row(t('Family'), label('family_type', p.family_type))}${row(t('Lives in'), [p.village, label('city', p.city)].filter(Boolean).join(', '))}${row(t('Native place'), p.native_place)}</dl></section>

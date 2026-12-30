@@ -123,3 +123,19 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 @media(max-width:899px){.toast{bottom:auto;top:calc(66px + var(--sat))}.welcome .brand b{font-size:17px;white-space:normal;line-height:1.1}}
 .setup .bar .btn.ghost{white-space:nowrap}.round.set{border-color:var(--maroon);color:var(--maroon);box-shadow:0 0 0 3px var(--gold2)}
+
+/* Zodiac signs, partner expectations, compatibility, notifications */
+.birth,.signs{display:grid;gap:8px}.signs:empty{display:none}.signs p{font-weight:600}.two-signs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two-signs>div{background:var(--cream2);border-radius:var(--r);padding:10px 14px;min-width:0}.two-signs small,.two-signs b{display:block}.two-signs b{font-size:17px;color:var(--deep);overflow-wrap:anywhere}
+.chip[aria-pressed]{border:1.5px solid var(--line);min-height:42px;cursor:pointer}.chip[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.legend{display:grid;gap:10px;background:var(--cream2);border-radius:var(--r);padding:13px 16px}.legend li{display:grid}.legend b{color:var(--maroon)}
+.wants{display:grid}.wants h2{padding:6px 0 4px}.want{padding:8px 0 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}.want .frow{border:0;min-height:44px}.wname{font-weight:600}.seg.slim{margin:0;max-width:320px}.seg.slim button{flex:1;min-height:40px;border-radius:11px;font-weight:600;font-size:15px;color:var(--soft)}.seg.slim [aria-pressed=true]{background:var(--paper);color:var(--maroon);box-shadow:0 1px 3px rgba(78,11,18,.18)}
+.flags{display:flex;flex-wrap:wrap;gap:6px}.flags:empty{display:none}.fit,.miss{font-size:14px;font-weight:600;border-radius:99px;padding:2px 11px;line-height:1.5}.fit{background:var(--gold2);color:#4E0B12}.miss{background:rgba(255,252,245,.92);color:var(--red)}
+.fitbox{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px 17px;display:grid;gap:10px}.fitbox h3{margin:0}.fitbox h4{font:600 16px 'Mukta';color:var(--deep);margin-top:2px}.fitbox ul{display:grid;gap:7px}.fitbox li{display:flex;gap:9px;align-items:flex-start}.fitbox li>span{overflow-wrap:anywhere;min-width:0}.fitbox li .i{margin-top:3px}.fitbox .y .i{color:var(--green)}.fitbox .n .i{color:var(--red)}.fitbox .u .i{color:var(--soft)}.fitbox em,.short em{font-style:normal;font-size:13px;font-weight:600;color:var(--maroon);border:1px solid var(--line);border-radius:99px;padding:0 8px;white-space:nowrap}.fitbox .note{border-left:3px solid var(--gold2);padding-left:12px}
+.meter{display:flex;align-items:center;gap:12px}.meter b{font:400 26px var(--disp);color:var(--maroon)}.meter i{flex:1;height:9px;border-radius:5px;background:var(--cream2);overflow:hidden}.meter u{display:block;height:100%;background:var(--gold)}
+.short{display:grid;gap:5px}
+.bell{margin-left:auto}.bell .badge{position:absolute;top:1px;right:0}.bell.on{background:var(--cream2)}.bar-top{gap:6px}.rail .tabs .wide-only{display:none}
+.news{max-width:640px;margin:auto;padding:20px 16px 40px;display:grid;gap:22px}.news section{display:grid;gap:12px}.news article{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px 18px;display:grid;gap:6px;justify-items:start}.news article .btn{margin-top:6px}.news .todo{border:1.5px solid var(--gold)}.news .new{background:var(--maroon);color:#fff;border-radius:99px;padding:1px 10px;font-size:13px;margin-right:4px}.news .empty .i{color:var(--gold)}
+@media(max-width:420px){.bar-top .langs button{min-width:35px}.bar-top .brand{gap:7px}.bar-top .brand b{font-size:17px}}
+@media(max-width:350px){.bar-top .brand b{font-size:15px;white-space:normal;line-height:1.1}}
+@media(min-width:900px){.rail .tabs .wide-only{display:flex}}
+.fields.gap{margin-top:16px;gap:8px}.setup .bar{box-shadow:0 16px 0 var(--cream)}

@@ -12,6 +12,7 @@ export const put = (el, h) => { el.innerHTML = out(h); return el; };
 export const make = h => { const d = document.createElement('template'); d.innerHTML = out(h).trim(); return d.content.firstElementChild; };
 
 const P = {
+  bell: 'M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 21.5h4', dash: 'M6 12h12',
   spark: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z',
   cards: 'M8 4h9a2 2 0 012 2v12a2 2 0 01-2 2H8a2 2 0 01-2-2V6a2 2 0 012-2zM3 7v10M21.5 7v10',
   chat: 'M4 5h16v11H9l-5 4z', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7',
@@ -60,10 +61,10 @@ export const confirmBox = (title, text, yes, danger) => new Promise(ok => {
 });
 
 // Searchable dropdown with "Other". New entries go to the shared directory.
-export function pickFrom({ kind, parent = '', title, value, multi, max = 99, canAdd, api }) {
+export function pickFrom({ kind, parent = '', title, value, multi, max = 99, canAdd, skip = [], api }) {
   return new Promise(done => {
     let chosen = new Set(multi ? value || [] : value ? [value] : []), result;
-    const list = () => choices(kind, parent);
+    const list = () => choices(kind, parent).filter(v => !skip.includes(v));
     const d = sheet(html`<div class="search">${icon('search', 18)}<input type="search" placeholder="${t('Search')}" aria-label="${t('Search')}" autocomplete="off"></div><div class="opts" role="listbox"></div>`,
       { title, cls: 'picker', foot: multi && html`<button class="btn ghost" data-clear>${t('Clear')}</button><button class="btn" data-ok>${t('Done')}</button>`, onClose: () => done(result) });
     const q = $('input', d), box = $('.opts', d);

@@ -44,11 +44,30 @@ const PEOPLE = [
     height_cm: gender === W ? 155 + i * 2 : 160 + i, naam: i % 5 === 1 ? { has: false, yes: 0, no: 0 } : { has: true, yes, no }, is_new: i % 4 === 1,
     photos: [`d:${i}:0`, `d:${i}:1`, `d:${i}:2`] };
 });
+// The same sums as the database, for the demo only
+const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+function zodiac(dob, time) {
+  if (!dob) return {};
+  const at = ms => { const c = (ms / 1000 + 65 - 946728000) / 3155760000, sin = x => Math.sin(x * Math.PI / 180), sign = x => SIGNS[Math.floor(((x % 360) + 360) % 360 / 30)];
+    const d = 297.8502 + 445267.1114 * c, m = 357.5291 + 35999.0503 * c, n = 134.9634 + 477198.8675 * c, f = 93.2721 + 483202.0175 * c;
+    return { sun: sign(280.46646 + 36000.76983 * c + 1.9146 * sin(m) + .02 * sin(2 * m) - .0057), moon: sign(218.3165 + 481267.8812 * c + 6.2888 * sin(n) + 1.274 * sin(2 * d - n) + .6583 * sin(2 * d) + .2136 * sin(2 * n) - .1851 * sin(m) - .1143 * sin(2 * f) + .0588 * sin(2 * d - 2 * n) + .0571 * sin(2 * d - m - n) + .0533 * sin(2 * d + n) - 23.8571 - 1.397 * c) }; };
+  const day = Date.parse(dob + 'T00:00:00+05:30'); if (time) return at(Date.parse(`${dob}T${time.slice(0, 5)}:00+05:30`));
+  const a = at(day).moon, b = at(day + 864e5).moon, { sun } = at(day + 432e5); return a === b ? { sun, moon: a } : { sun, options: [a, b] };
+}
+const fit = (e, p) => Object.entries(e || {}).filter(([k]) => k !== 'note').map(([k, v]) => { const x = { k, must: !!v.must }, n = k === 'age' ? p.age : k === 'height' ? p.height_cm : k === 'income' ? (p.show_income === false ? null : p.income_lpa) : p[k];
+  if (n != null && !['', 'Prefer not to say', 'Caste no bar'].includes(n)) x.ok = v.in ? v.in.includes(n) : n >= (v.min ?? 0) && n <= (v.max ?? 999); return x; }).sort((a, b) => b.must - a.must || (a.k < b.k ? -1 : 1));
+const passes = (e, p) => !fit(e, p).some(x => x.must && x.ok === false);
+const score = l => { const k = l.filter(x => 'ok' in x), w = x => x.must ? 2 : 1, all = k.reduce((a, x) => a + w(x), 0); return all ? Math.round(100 * k.filter(x => x.ok).reduce((a, x) => a + w(x), 0) / all) : null; };
+PEOPLE.forEach((p, i) => { p.sun_sign = SIGNS[(i * 5) % 12]; p.moon_sign = i % 6 === 4 ? null : SIGNS[(i * 7 + 3) % 12];
+  p.partner = i % 4 === 3 ? null : i % 4 === 2 ? { age: { min: 26, max: 34, must: false }, income: { min: 12, must: true }, diet: { in: ['Pure veg'], must: true } }
+    : { age: { min: p.age - 2, max: p.age + 6, must: false }, diet: { in: ['Pure veg', 'Pure veg, no onion or garlic'], must: true }, education: { in: ['BE / BTech', 'MBA', 'MCA', 'CA / CS'], must: false }, city: { in: ['Nagpur', 'Amravati', 'Pune'], must: false }, note: 'Someone kind, who respects both families.' }; });
+
 const REPLIES = ['Dandavat pranam! 🙏', 'That sounds lovely. Where is your family from?', 'Haha, true 😄', 'I will be at Riddhapur next month. Do you go often?', 'My parents would like to speak with yours, if you are comfortable.', 'Yes! Tell me more.', 'Good question… let me think 🤔'];
 
 export function demoApi() {
   const files = new Map(), dir = [], msgs = new Map(), swiped = new Map(), blocked = new Set(), votes = new Map();
-  let me = null, live = {}, matches = [], onSignal = () => {}, signedIn = false, n = 0;
+  const NEWS = [{ id: 2, title_en: 'Zodiac signs are here', title_hi: 'अब राशियाँ भी', title_mr: 'आता राशीही', body_en: 'Profiles now show the sun sign and moon sign.', action: 'birth', created_at: ago(60) }, { id: 1, title_en: 'Tell us who you are looking for', body_en: 'Add your partner expectations.', action: 'partner', created_at: ago(1500) }];
+  let seen = false, me = null, live = {}, matches = [], onSignal = () => {}, signedIn = false, n = 0;
   const st = { online: new Set(['p2', 'p8', 'p0']), seen: { p0: ago(3), p1: ago(42), p2: ago(1), p8: ago(1), p9: ago(190) } };
   const person = pid => PEOPLE.find(p => p.id === pid);
   const later = (ms, f) => setTimeout(f, ms);
@@ -77,7 +96,7 @@ export function demoApi() {
     && p.age >= (f.age_min || 18) && p.age <= (f.age_max || 100) && (!strict || (
       ['city','religion','category','caste','subcaste','mother_tongue','diet','education','occupation_type','marital_status','smoking','drinking','family_type'].every(k => !f[k]?.length || f[k].includes(p[k]))
       && (!f.interests?.length || p.interests.some(x => f.interests.includes(x))) && (f.height_min == null || p.height_cm >= f.height_min) && (f.height_max == null || p.height_cm <= f.height_max)
-      && (f.income_min == null || p.income_lpa >= f.income_min) && (f.income_max == null || p.income_lpa <= f.income_max) && (f.distance == null || p.distance_km <= f.distance) && (!f.endorsed || p.naam.yes > p.naam.no))));
+      && (f.income_min == null || p.income_lpa >= f.income_min) && (f.income_max == null || p.income_lpa <= f.income_max) && (f.distance == null || p.distance_km <= f.distance) && (!f.endorsed || p.naam.yes > p.naam.no)))).filter(p => passes(me.partner, p)).map(p => { const mine = fit(me.partner, p), theirs = fit(p.partner, me); return { ...p, fit: { mine, theirs, score: score([...mine, ...theirs]) } }; });
 
   function answer(matchId) {
     const pid = matchId.slice(2); if (n > 40) return;
@@ -87,7 +106,11 @@ export function demoApi() {
     later(2600, () => onSignal(matchId, 'typing'));
     later(5200, () => { onSignal(matchId, 'idle'); if (msgs.has(matchId)) push(msg(matchId, pid, 'text', REPLIES[n++ % REPLIES.length], { delivered_at: new Date().toISOString() })); });
   }
+  const signs = () => { const z = zodiac(me.dob, me.birth_time); if (me.birth_time) { me.birth_unknown = false; me.moon_pick = null; } if (!z.options?.includes(me.moon_pick)) me.moon_pick = null; me.sun_sign = z.sun; me.moon_sign = z.moon || me.moon_pick || null;
+    me.needs = [!me.birth_time && !me.birth_unknown && 'birth', !me.partner && 'partner'].filter(Boolean); return me; };
   const F = {
+    zodiac: a => zodiac(a.p_dob, a.p_time), save_birth: a => { Object.assign(me, { birth_time: a.p_time, birth_unknown: !a.p_time, moon_pick: a.p_moon }); return signs(); }, save_partner: a => { me.partner = a.p; return signs(); },
+    my_notices: () => ({ needs: me.needs, items: NEWS.map(x => ({ ...x, fresh: !seen })) }), seen_notices: () => { seen = true; },
     get_me: () => me, get_directory: () => dir,
     add_option: a => { const old = dir.find(d => d.kind === a.p_kind && d.value.toLowerCase() === a.p_value.toLowerCase()); if (old) return old.value; dir.push({ kind: a.p_kind, value: a.p_value, parent: a.p_parent || '' }); return a.p_value; },
     save_profile: ({ d }) => {
@@ -95,15 +118,15 @@ export function demoApi() {
       if (y < ((d.gender || me?.gender) === M ? 21 : 18)) throw new Error('too_young');
       const { lat, lng, ...rest } = d;
       me = { id: 'me', show_online: true, show_receipts: true, show_income: true, show_distance: true, paused: false, filters: {}, naam: { has: false, yes: 0, no: 0 }, looking_for: d.gender === W ? M : d.gender === M ? W : 'All', ...me, ...rest, age: y, has_location: true };
-      if (first) seed(); return me; },
+      signs(); if (first) seed(); return me; },
     save_settings: ({ d }) => (me = { ...me, ...d }), delete_my_account: () => { me = null; signedIn = false; },
     discover: ({ f }) => pool(f || {}, true), get_profile: ({ p_id }) => person(p_id),
     for_you: () => ({ likes: 3, people: pool({ age_min: me.filters.age_min, age_max: me.filters.age_max }, false).map(p => {
-      const shared = p.interests.filter(x => me.interests?.includes(x)).length, r = [];
+      const shared = p.interests.filter(x => me.interests?.includes(x)).length, r = p.fit.score >= 80 && passes(p.partner, me) ? ['fit:' + p.fit.score] : [];
       if (p.guru_place === me.guru_place) r.push('guru_place'); if (shared) r.push('interests:' + shared);
       if (p.city === me.city) r.push('city'); else if (p.distance_km <= 100) r.push('near');
       if (p.education === me.education) r.push('education'); if (p.mother_tongue === me.mother_tongue) r.push('tongue');
-      return { ...p, reasons: r, s: r.length * 2 + shared }; }).sort((a, b) => b.s - a.s) }),
+      return { ...p, reasons: r, s: r.length * 2 + shared + (p.fit.score ?? 50) / 20 }; }).sort((a, b) => b.s - a.s) }),
     swipe: ({ p_target, p_liked }) => { swiped.set(p_target, p_liked); if (!p_liked || !['p2','p3','p5','p7','p10','p11','p13'].includes(p_target)) return { match_id: null }; const m = addMatch(p_target); live.match?.(m); return { match_id: m.id }; },
     undo_swipe: () => { const k = [...swiped.keys()].pop(); if (!k || matches.some(m => m.person.id === k)) return null; swiped.delete(k); return k; },
     my_matches: () => matches.map(m => { const l = msgs.get(m.id), last = l.at(-1); return { ...m, last_at: last?.created_at || m.created_at, last, presence: pres(m.person.id), my_vote: votes.get(m.person.id) ?? null,

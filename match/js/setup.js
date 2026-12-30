@@ -4,10 +4,12 @@ import { t } from './i18n.js';
 import { $, $$, html, put, icon, toast, busy, errorText, pickFrom, dots } from './ui.js';
 import { label, cityPoint, INCOME, OPTIONS } from './data.js';
 import { compressImage, openCamera, recordCamera, canRecord } from './media.js';
+import { birthBox, partnerForm } from './partner.js';
 
 const GROUPS = () => [
   { id: 'basics', title: t('About you'), fields: [
     { k: 'name', label: t('Full name'), req: 1, max: 60 }, { k: 'dob', label: t('Date of birth'), type: 'date', req: 1, lock: 1, hint: t('Only your age is shown. This cannot be changed later.') },
+    { k: 'birth_time', label: t('Time of birth'), type: 'birth', req: 1 },
     { k: 'gender', label: t('I am a'), type: 'seg', req: 1, lock: 1 }, { k: 'height_cm', label: t('Height'), type: 'height', req: 1 }, { k: 'marital_status', label: t('Marital status'), type: 'pick', req: 1 }] },
   { id: 'photos', title: t('Your photos'), text: t('Add 1 to 6 clear photos. The first one is your main photo.') },
   { id: 'community', title: t('Community'), text: t('If your answer is not in a list, choose Other and add it. It then appears for everyone.'), fields: [
@@ -37,6 +39,7 @@ function field(f, d, editing) {
     case 'pick': return wrap(html`<button type="button" id="${id}" class="select ${v ? '' : 'empty'}" data-pick="${f.k}">${v ? label(f.k, v) : t('Choose')}${icon('down', 18)}</button>`);
     case 'multi': return wrap(html`<div class="chips edit">${(v || []).map(x => html`<span class="chip">${label(f.k, x)}</span>`)}<button type="button" id="${id}" class="chip add" data-pick="${f.k}">${icon('plus', 16)} ${t('Choose')}</button></div>`);
     case 'area': return wrap(html`<textarea id="${id}" name="${f.k}" rows="4" maxlength="${f.max}">${v || ''}</textarea>`);
+    case 'birth': return html`<div class="birth" data-birth></div>`;
     case 'gps': return html`<div class="field"><button type="button" class="btn ghost small" data-gps>${icon('pin', 18)} ${d.lat && d.gps ? t('Location added') : t('Use my location for better distances')}</button><small>${t('We keep only a rough area of about 5 km, never your exact spot.')}</small></div>`;
     default: return wrap(html`<input id="${id}" name="${f.k}" value="${v || ''}" maxlength="${f.max}" autocomplete="off">`);
   }
@@ -49,7 +52,8 @@ const photoGrid = d => html`<div class="photo-grid">${Array.from({ length: 6 }, 
 
 // Connects inputs inside `root` to the draft object
 function wire(root, d, fields, redraw) {
-  root.oninput = e => { const n = e.target.name; if (!n) return; d[n] = ['height_cm', 'income_lpa'].includes(n) ? (e.target.value === '' ? null : +e.target.value) : e.target.value; keep(d); };
+  const birth = $('[data-birth]', root), signs = birth && birthBox(birth, d, () => keep(d));
+  root.oninput = e => { const n = e.target.name; if (!n) return; d[n] = ['height_cm', 'income_lpa'].includes(n) ? (e.target.value === '' ? null : +e.target.value) : e.target.value; keep(d); if (n === 'dob') signs?.(); };
   root.onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pick) {
@@ -80,18 +84,19 @@ function wire(root, d, fields, redraw) {
 const keep = d => { if (!S.me) try { sessionStorage.sangamDraft = JSON.stringify(d); } catch { /* private mode */ } };
 
 function missing(fields, d, editing) {
-  for (const f of fields || []) if (f.req && !(f.lock && editing) && (Array.isArray(d[f.k]) ? !d[f.k].length : d[f.k] == null || String(d[f.k]).trim() === '')) return f;
+  for (const f of fields || []) if (f.type === 'birth') { if (!d.birth_time && !d.birth_unknown) return f; } else if (f.req && !(f.lock && editing) && (Array.isArray(d[f.k]) ? !d[f.k].length : d[f.k] == null || String(d[f.k]).trim() === '')) return f;
 }
-const clean = d => { const { gps, ...rest } = d; return rest; };
+const clean = d => { const { gps, ...rest } = d; return { ...rest, birth_time: d.birth_time || null }; };
+const ask = m => { toast(m.type === 'birth' ? t('Please add the time, or tick that you do not know it.') : t('Please fill in: {f}', { f: m.label })); $('#f-' + m.k)?.focus(); };
 
 export function onboarding(root, done) {
-  let d = { name: S.api.name || '', photos: [], interests: [] }, step = S.me ? 8 : 0;
+  let d = { name: S.api.name || '', photos: [], interests: [] }, step = S.me ? 9 : 0;
   try { Object.assign(d, JSON.parse(sessionStorage.sangamDraft || '{}')); } catch { /* start fresh */ }
-  let stop = () => {};
+  let stop = () => {}, shown;
   const draw = () => {
-    stop(); stop = () => {};
+    stop(); stop = () => {}; if (shown !== step) { shown = step; scrollTo(0, 0); }
     const groups = GROUPS(), g = groups[step - 1];
-    const bar = step > 0 && html`<div class="steps" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="${step}">${groups.concat(0).map((_, i) => html`<i class="${i < step ? 'on' : ''}"></i>`)}</div>`;
+    const bar = step > 0 && html`<div class="steps" role="progressbar" aria-valuemin="1" aria-valuemax="9" aria-valuenow="${step}">${groups.concat(0, 0).map((_, i) => html`<i class="${i < step ? 'on' : ''}"></i>`)}</div>`;
     if (step === 0) {
       put(root, html`<form class="setup"><h1>${t('Before we begin')}</h1>
         <label class="check"><input type="checkbox" required> <span>${t('I am of legal marriage age: 18 or older for women, 21 or older for men.')}</span></label>
@@ -105,7 +110,8 @@ export function onboarding(root, done) {
         await S.api.call('naam_save', { p_path: 'demo' }); S.me = await S.api.call('get_me'); Object.assign(S.me.naam, { yes: 2 }); done(); });
       return;
     }
-    if (step === 8) {
+    if (step === 8) { partnerForm(root, () => { step = 9; draw(); }, { bar }); return; }
+    if (step === 9) {
       put(root, html`<div class="setup">${bar}<h1>${t('Pancha-Naama-Smarana')}</h1><div id="naam"></div><button class="link" data-later>${t('Do this later')}</button></div>`);
       stop = naamRecorder($('#naam', root), done); $('[data-later]', root).onclick = () => { stop(); done(); };
       return;
@@ -117,7 +123,7 @@ export function onboarding(root, done) {
     $('[data-back]', root).onclick = () => { step--; draw(); };
     $('form', root).onsubmit = e => { e.preventDefault();
       if (g.id === 'photos' && !d.photos.length) return toast(t('Please add at least one photo.'));
-      const m = missing(g.fields, d); if (m) { toast(t('Please fill in: {f}', { f: m.label })); return $('#f-' + m.k)?.focus(); }
+      const m = missing(g.fields, d); if (m) return ask(m);
       if (g.id === 'basics') { const y = Math.floor((Date.now() - new Date(d.dob)) / 31556952000); if (y < (d.gender === 'Man' ? 21 : 18)) return toast(errorText('too_young')); }
       if (g.id !== 'guru') { step++; return draw(); }
       busy($('.btn.wide', root), async () => { S.me = await S.api.call('save_profile', { d: clean(d) }); try { sessionStorage.removeItem('sangamDraft'); } catch { /* fine */ } step = 8; draw(); });
@@ -134,8 +140,8 @@ export function editProfile(root, done) {
     hydrate(root); wire($('.fields', root), d, groups.flatMap(g => g.fields || []), draw); root.scrollTop = y;
     $('[data-back]', root).onclick = done;
     $('form', root).onsubmit = e => { e.preventDefault(); const m = groups.map(g => missing(g.fields, d, true)).find(Boolean);
-      if (m) { toast(t('Please fill in: {f}', { f: m.label })); return $('#f-' + m.k)?.focus(); }
-      busy($('.btn.wide', root), async () => { const old = S.me.photos, { filters, naam, naam_path, age, ...rest } = d; S.me = await S.api.call('save_profile', { d: clean(rest) });
+      if (m) return ask(m);
+      busy($('.btn.wide', root), async () => { const old = S.me.photos, { filters, naam, naam_path, age, needs, ...rest } = d; S.me = await S.api.call('save_profile', { d: clean(rest) });
         S.api.remove('photos', old.filter(p => !S.me.photos.includes(p))); toast(t('Profile saved.')); done(); }); };
   };
   draw(); return { redraw: draw };

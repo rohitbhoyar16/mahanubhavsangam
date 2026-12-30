@@ -324,7 +324,65 @@ Your profile, photos, smarana video, matches and messages are erased for good.|�
 Delete everything|सब कुछ हटाएँ|सर्व काही हटवा
 Your account is deleted.|आपका खाता हटा दिया गया है।|तुमचे खाते हटवले आहे.
 New message from {n}|{n} का नया संदेश|{n} यांचा नवीन संदेश
-Open|खोलें|उघडा`;
+Open|खोलें|उघडा
+Time of birth|जन्म समय|जन्मवेळ
+Indian time. We use it only to work out your moon sign. Others see the signs, never the time.|भारतीय समय। इसका उपयोग केवल चंद्र राशि निकालने के लिए होता है। दूसरों को राशि दिखती है, समय कभी नहीं।|भारतीय वेळ. ती फक्त चंद्र राशी काढण्यासाठी वापरली जाते. इतरांना राशी दिसते, वेळ कधीच नाही.
+I do not know the time|मुझे समय नहीं पता|मला वेळ माहीत नाही
+Please add the time, or tick that you do not know it.|कृपया समय भरें, या “समय नहीं पता” पर टिक करें।|कृपया वेळ भरा, किंवा “वेळ माहीत नाही” वर टिक करा.
+Sun sign (Western)|सूर्य राशि (पाश्चात्य)|सूर्य राशी (पाश्चात्य)
+Moon sign (Rashi)|चंद्र राशि|चंद्र राशी
+Not known|पता नहीं|माहीत नाही
+Needs the time|समय चाहिए|वेळ हवी
+Not sure|पक्का नहीं पता|नक्की माहीत नाही
+The Moon changed sign on this date. Do you know which one is yours?|इस तारीख़ को चंद्र राशि बदली थी। क्या आपको अपनी राशि पता है?|या दिवशी चंद्र राशी बदलली होती. तुमची राशी कोणती ते माहीत आहे का?
+Profiles now show the sun sign and moon sign, worked out from the date and time of birth. We have your date of birth: {d}. Please add the time.|अब प्रोफ़ाइल पर सूर्य राशि और चंद्र राशि दिखती है, जो जन्म तारीख़ और समय से निकाली जाती है। आपकी जन्म तारीख़ हमारे पास है: {d}। कृपया समय जोड़ें।|आता प्रोफाइलवर सूर्य राशी आणि चंद्र राशी दिसते. ती जन्मतारीख आणि जन्मवेळेवरून काढली जाते. तुमची जन्मतारीख आमच्याकडे आहे: {d}. कृपया वेळ भरा.
+Your zodiac signs|आपकी राशियाँ|तुमच्या राशी
+Your signs are saved.|आपकी राशियाँ सहेज ली गईं।|तुमच्या राशी जतन झाल्या.
+Later|बाद में|नंतर
+Add now|अभी जोड़ें|आता भरा
+Who are you looking for?|आप किसे ढूँढ रहे हैं?|तुम्हाला कसा जोडीदार हवा आहे?
+Fill in only what matters to you. Everything else stays open.|केवल वही भरें जो आपके लिए ज़रूरी है। बाकी सब खुला रहेगा।|तुमच्यासाठी जे महत्त्वाचे आहे तेवढेच भरा. बाकी सर्व खुले राहील.
+Must match|ज़रूरी|आवश्यक
+Preferred|पसंद|प्राधान्य
+People who do not meet it are not shown to you.|जो इसे पूरा नहीं करते, वे आपको नहीं दिखेंगे।|ही अट पूर्ण न करणारे तुम्हाला दिसणार नाहीत.
+Raises the match percentage. Nobody is hidden.|मेल का प्रतिशत बढ़ता है। कोई छिपता नहीं।|जुळण्याची टक्केवारी वाढते. कोणीही लपवले जात नाही.
+Your way of life together|साथ में जीवनशैली|एकत्र जीवनशैली
+{a} or more|{a} या अधिक|{a} किंवा जास्त
+up to {b}|{b} तक|{b} पर्यंत
+{a} to {b}|{a} से {b}|{a} ते {b}
+From|कम से कम|किमान
+To|अधिक से अधिक|कमाल
+Anything else (optional)|और कुछ (वैकल्पिक)|आणखी काही (ऐच्छिक)
+For example, the nature or values you hope for|जैसे, आप कैसा स्वभाव या संस्कार चाहते हैं|उदा. तुम्हाला अपेक्षित स्वभाव किंवा संस्कार
+Members who open your profile can see these expectations.|आपकी प्रोफ़ाइल खोलने वाले सदस्य ये अपेक्षाएँ देख सकते हैं।|तुमचे प्रोफाइल उघडणाऱ्या सदस्यांना या अपेक्षा दिसतात.
+{n}% match|{n}% मेल|{n}% जुळते
+1 must-have not met|1 ज़रूरी अपेक्षा पूरी नहीं|1 आवश्यक अपेक्षा जुळत नाही
+{n} must-haves not met|{n} ज़रूरी अपेक्षाएँ पूरी नहीं|{n} आवश्यक अपेक्षा जुळत नाहीत
+Compatibility|अनुकूलता|अनुरूपता
+What you are looking for|आपकी अपेक्षाएँ|तुमच्या अपेक्षा
+What {n} is looking for|{n} की अपेक्षाएँ|{n} यांच्या अपेक्षा
+Not shared|बताया नहीं|सांगितलेले नाही
+Matches|मेल खाता है|जुळते
+Does not match|मेल नहीं खाता|जुळत नाही
+Add your partner expectations to see how well you match.|आप दोनों का मेल देखने के लिए अपनी अपेक्षाएँ जोड़ें।|तुम दोघे किती जुळता हे पाहण्यासाठी तुमच्या अपेक्षा भरा.
+Partner expectations|जीवनसाथी से अपेक्षाएँ|जोडीदाराकडून अपेक्षा
+Change expectations|अपेक्षाएँ बदलें|अपेक्षा बदला
+Your expectations are saved.|आपकी अपेक्षाएँ सहेज ली गईं।|तुमच्या अपेक्षा जतन झाल्या.
+You are open to everyone.|आप सबके लिए खुले हैं।|तुमची कोणतीही अट नाही.
+You have not added any yet.|आपने अभी कोई अपेक्षा नहीं जोड़ी है।|तुम्ही अजून अपेक्षा भरलेल्या नाहीत.
+Your “Must match” expectations also hide people.|आपकी “ज़रूरी” अपेक्षाओं से भी लोग छिपते हैं।|तुमच्या “आवश्यक” अपेक्षांमुळेही काही जण दिसत नाहीत.
+Change time of birth|जन्म समय बदलें|जन्मवेळ बदला
+Add your time of birth|अपना जन्म समय जोड़ें|तुमची जन्मवेळ भरा
+It completes the zodiac signs on your profile.|इससे आपकी प्रोफ़ाइल की राशियाँ पूरी होती हैं।|यामुळे तुमच्या प्रोफाइलवरील राशी पूर्ण होतात.
+Tell us who you are looking for|बताएँ, आप किसे ढूँढ रहे हैं|तुम्हाला कसा जोडीदार हवा ते सांगा
+Add your partner expectations. You then see how well each person fits, and they see how well you do.|जीवनसाथी से अपनी अपेक्षाएँ जोड़ें। फिर आपको दिखेगा कि कौन कितना मेल खाता है, और उन्हें भी।|जोडीदाराकडून असलेल्या अपेक्षा भरा. मग कोण किती जुळते हे तुम्हाला दिसेल, आणि त्यांनाही.
+You can now say what you expect from a partner, such as age, education or city, and mark what must match. Each profile then shows how well you fit each other.|अब आप बता सकते हैं कि जीवनसाथी से आपकी क्या अपेक्षाएँ हैं, जैसे उम्र, शिक्षा या शहर, और कौन सी ज़रूरी हैं। फिर हर प्रोफ़ाइल पर दिखेगा कि आप दोनों कितना मेल खाते हैं।|आता तुम्ही जोडीदाराकडून असलेल्या अपेक्षा सांगू शकता, जसे वय, शिक्षण किंवा शहर, आणि कोणत्या आवश्यक आहेत ते ठरवू शकता. मग प्रत्येक प्रोफाइलवर तुम्ही दोघे किती जुळता ते दिसेल.
+Notifications|सूचनाएँ|सूचना
+Needs your attention|आपका ध्यान चाहिए|तुमचे लक्ष हवे
+Updates|नई जानकारी|नवीन माहिती
+New|नया|नवीन
+No notifications yet|अभी कोई सूचना नहीं|अजून सूचना नाहीत
+When Sangam Match gets something new, you will see it here.|संगम मैच में कुछ नया आने पर यहाँ दिखेगा।|संगम मॅचमध्ये काही नवीन आले की ते इथे दिसेल.`;
 const map = new Map(T.trim().split('\n').map(l => { const [e, h, m] = l.split('|'); return [e, { hi: h, mr: m }]; }));
 
 let cur;

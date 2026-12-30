@@ -131,6 +131,26 @@ create table if not exists public.reports (
   created_at timestamptz not null default now()
 );
 
+-- Birth time, zodiac signs, partner expectations, notifications (added 30 Dec 2026)
+alter table public.profiles
+  add column if not exists birth_time time,                             -- as on an Indian clock; never shown to others
+  add column if not exists birth_unknown boolean not null default false, -- the member does not know the time
+  add column if not exists moon_pick text,                              -- chosen by the member when the date alone allows two signs
+  add column if not exists sun_sign text,                               -- both signs are worked out by a trigger, never typed in
+  add column if not exists moon_sign text,
+  add column if not exists partner jsonb,                               -- null until the member has answered
+  add column if not exists notices_seen timestamptz not null default '-infinity';
+
+-- One row here = one update in every member's notification centre
+create table if not exists public.notices (
+  id bigint generated always as identity primary key,
+  title_en text not null, title_hi text, title_mr text,
+  body_en text, body_hi text, body_mr text,
+  action text check (action in ('birth','partner','edit','naam','discover','foryou','me')),  -- page the button opens
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 -- ───────────────────────── Internal helpers ─────────────────────────
 create or replace function private.years(d date) returns int language sql stable set search_path = '' as
 $$ select date_part('year', age(current_date, d))::int $$;
@@ -182,7 +202,114 @@ language sql stable security definer set search_path = '' as $$
     'yes', (select count(*) from public.naam_votes where owner = target and correct),
     'no',  (select count(*) from public.naam_votes where owner = target and not correct)) $$;
 
--- What another member is allowed to see. Birth date, coordinates and settings never leave the database.
+-- ── Zodiac. Sun sign: Western calendar. Moon sign (rashi): Indian sidereal calendar, Lahiri ayanamsa.
+create or replace function private.sign_name(deg double precision) returns text language sql immutable set search_path = '' as $$
+  select (array['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'])
+    [1 + floor((deg - 360*floor(deg/360)) / 30)::int] $$;
+
+create or replace function private.sun_at(ts timestamptz) returns double precision language sql immutable set search_path = '' as $$
+  select 280.46646 + 36000.76983*c + (1.914602 - 0.004817*c)*sind(m) + 0.019993*sind(2*m) + 0.000289*sind(3*m)
+         - 0.00569 - 0.00478*sind(125.04 - 1934.136*c)
+  from (select x.c, 357.52911 + 35999.05029*x.c as m from (select (extract(epoch from ts) + 65 - 946728000)::double precision / 3155760000 as c) x) y $$;
+
+create or replace function private.moon_at(ts timestamptz) returns double precision language sql immutable set search_path = '' as $$
+  with c as (select (extract(epoch from ts) + 65 - 946728000)::double precision / 3155760000 as c),
+  a as (select c, 218.3164477 + 481267.88123421*c l, 297.8501921 + 445267.1114034*c d, 357.5291092 + 35999.0502909*c m,
+               134.9633964 + 477198.8675055*c n, 93.272095 + 483202.0175233*c f, 1 - 0.002516*c e from c)
+  select l + (select sum(k * power(a.e, abs(im)) * sind(id*a.d + im*a.m + jn*a.n + jf*a.f)) from (values
+      (0,0,1,0,6.288774),(2,0,-1,0,1.274027),(2,0,0,0,0.658314),(0,0,2,0,0.213618),(0,1,0,0,-0.185116),(0,0,0,2,-0.114332),
+      (2,0,-2,0,0.058793),(2,-1,-1,0,0.057066),(2,0,1,0,0.053322),(2,-1,0,0,0.045758),(0,1,-1,0,-0.040923),(1,0,0,0,-0.034720),
+      (0,1,1,0,-0.030383),(2,0,0,-2,0.015327),(0,0,1,2,-0.012528),(0,0,1,-2,0.010980),(4,0,-1,0,0.010675),(0,0,3,0,0.010034),
+      (4,0,-2,0,0.008548),(2,1,-1,0,-0.007888),(2,1,0,0,-0.006766),(1,0,-1,0,-0.005163),(1,1,0,0,0.004987),(2,-1,1,0,0.004036),
+      (2,0,2,0,0.003994),(4,0,0,0,0.003861),(2,0,-3,0,0.003665)) v(id,im,jn,jf,k))
+    - (23.85709 + 1.396971*c + 0.000309*c*c) from a $$;
+
+-- { sun, moon } or, when the date alone allows two moon signs, { sun, options: [first, second] }
+create or replace function private.zodiac(d date, t time) returns jsonb language plpgsql immutable set search_path = '' as $$
+declare day timestamptz := (d::timestamp - interval '5 hours 30 minutes') at time zone 'UTC'; a text; b text; s text;
+begin
+  if d is null then return '{}'; end if;
+  s := private.sign_name(private.sun_at(day + coalesce(t::interval, interval '12 hours')));
+  if t is not null then return jsonb_build_object('sun', s, 'moon', private.sign_name(private.moon_at(day + t::interval))); end if;
+  a := private.sign_name(private.moon_at(day)); b := private.sign_name(private.moon_at(day + interval '1 day'));
+  return case when a = b then jsonb_build_object('sun', s, 'moon', a) else jsonb_build_object('sun', s, 'options', jsonb_build_array(a, b)) end;
+end $$;
+
+create or replace function private.set_signs() returns trigger language plpgsql set search_path = '' as $$
+declare z jsonb;
+begin
+  if new.birth_time is not null then new.birth_unknown := false; new.moon_pick := null; end if;
+  z := private.zodiac(new.dob, new.birth_time);
+  if new.moon_pick is not null and not coalesce(z->'options' ? new.moon_pick, false) then new.moon_pick := null; end if;
+  new.sun_sign := z->>'sun'; new.moon_sign := coalesce(z->>'moon', new.moon_pick);
+  return new;
+end $$;
+drop trigger if exists set_signs on public.profiles;
+create trigger set_signs before insert or update of dob, birth_time, birth_unknown, moon_pick on public.profiles
+  for each row execute function private.set_signs();
+update public.profiles set dob = dob where sun_sign is null;      -- members who joined before this existed
+
+-- ── Partner expectations. e looks like {"age":{"min":24,"max":30,"must":true},"diet":{"in":["Pure veg"],"must":false},"note":"..."}
+-- One row per expectation: ok is true, false, or left out when the person has not shared that detail.
+create or replace function private.fit(e jsonb, p public.profiles) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('k', k, 'must', coalesce((x->>'must')::boolean, false), 'ok', ok))
+      order by coalesce((x->>'must')::boolean, false) desc, k), '[]')
+  from (select key k, value x, case
+      when key = 'income' then case when p.show_income then p.income_lpa >= (value->>'min')::numeric end
+      when key in ('age','height') then (select n >= coalesce((value->>'min')::int, 0) and n <= coalesce((value->>'max')::int, 999)
+           from (select case key when 'age' then private.years(p.dob) else p.height_cm end n) q)
+      else (select case when coalesce(v, '') not in ('', 'Prefer not to say', 'Caste no bar') then value->'in' ? v end from (select to_jsonb(p)->>key v) q)
+    end ok from jsonb_each(coalesce(e, '{}')) where key <> 'note') y $$;
+
+-- Does p pass every must-have in e? Details that p has not shared do not count against them.
+create or replace function private.passes(e jsonb, p public.profiles) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select not private.fit(e, p) @> '[{"must":true,"ok":false}]' $$;
+
+-- 0 to 100 over both people's expectations; must-haves count double. Null when neither has any that can be checked.
+create or replace function private.fit_score(both_ways jsonb) returns int
+language sql immutable set search_path = '' as $$
+  select round(100.0 * sum(w) filter (where ok) / nullif(sum(w), 0))::int
+  from (select case when (x->>'must')::boolean then 2 else 1 end w, (x->>'ok')::boolean ok from jsonb_array_elements(both_ways) x where x ? 'ok') y $$;
+
+-- Keeps only known, well-formed expectations
+create or replace function private.clean_partner(e jsonb) returns jsonb
+language plpgsql immutable set search_path = '' as $$
+declare k text; v jsonb; r jsonb := '{}'; lo int; hi int; must boolean; a jsonb;
+begin
+  if jsonb_typeof(e) is distinct from 'object' then raise exception 'bad_partner'; end if;
+  for k, v in select * from jsonb_each(e) loop
+    if k = 'note' then
+      if trim(coalesce(v#>>'{}', '')) <> '' then r := r || jsonb_build_object('note', left(trim(v#>>'{}'), 400)); end if;
+      continue;
+    end if;
+    if jsonb_typeof(v) is distinct from 'object' then continue; end if;
+    must := coalesce(v->'must' = 'true'::jsonb, false);
+    if k in ('age','height','income') then
+      lo := case when jsonb_typeof(v->'min') = 'number' then (v->>'min')::numeric::int end;
+      hi := case when jsonb_typeof(v->'max') = 'number' and k <> 'income' then (v->>'max')::numeric::int end;
+      if k = 'age' then lo := greatest(lo, 18); hi := greatest(hi, 18); end if;
+      if lo is null and hi is null then continue; end if;
+      if hi < lo then raise exception 'bad_partner'; end if;
+      r := r || jsonb_build_object(k, jsonb_strip_nulls(jsonb_build_object('min', lo, 'max', hi, 'must', must)));
+    elsif k in ('marital_status','education','occupation_type','city','diet','smoking','drinking','mother_tongue','religion','category','caste','family_type','upadesh','moon_sign')
+          and jsonb_typeof(v->'in') = 'array' then
+      select jsonb_agg(x) into a from (select distinct left(x, 60) x from jsonb_array_elements_text(v->'in') x where trim(x) <> '' order by 1 limit 40) q;
+      if a is not null then r := r || jsonb_build_object(k, jsonb_build_object('in', a, 'must', must)); end if;
+    end if;
+  end loop;
+  return r;
+end $$;
+
+-- What this member still has to fill in. The app opens a pop-up for each entry until it is answered.
+create or replace function private.needs(p public.profiles) returns jsonb
+language sql stable set search_path = '' as $$
+  select to_jsonb(array_remove(array[
+    case when p.birth_time is null and not p.birth_unknown then 'birth' end,
+    case when p.partner is null then 'partner' end], null)) $$;
+
+-- What another member is allowed to see. Birth date and time, coordinates and settings never leave the database.
 create or replace function private.card(p public.profiles, me public.profiles) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_strip_nulls(jsonb_build_object(
@@ -196,7 +323,10 @@ language sql stable security definer set search_path = '' as $$
     'about', p.about, 'interests', to_jsonb(p.interests), 'photos', to_jsonb(p.photos),
     'guru_name', p.guru_name, 'guru_place', p.guru_place, 'upadesh', p.upadesh, 'last_sthan', p.last_sthan,
     'naam', private.naam(p.id), 'is_new', p.created_at > now() - interval '7 days',
-    'distance_km', case when p.show_distance then private.km(me.lat, me.lng, p.lat, p.lng) end)) $$;
+    'sun_sign', p.sun_sign, 'moon_sign', p.moon_sign, 'partner', p.partner,
+    'fit', jsonb_build_object('mine', f.mine, 'theirs', f.theirs, 'score', private.fit_score(f.mine || f.theirs)),
+    'distance_km', case when p.show_distance then private.km(me.lat, me.lng, p.lat, p.lng) end))
+  from (select private.fit(me.partner, p) mine, private.fit(p.partner, me) theirs) f $$;
 
 create or replace function private.presence_of(target uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -212,7 +342,7 @@ language sql stable security definer set search_path = '' as $$
 -- ───────────────────────── My profile ─────────────────────────
 create or replace function public.get_me() returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select to_jsonb(p) - 'lat' - 'lng' || jsonb_build_object('has_location', p.lat is not null,
+  select to_jsonb(p) - 'lat' - 'lng' - 'notices_seen' || jsonb_build_object('has_location', p.lat is not null, 'needs', private.needs(p),
     'age', private.years(p.dob), 'naam', private.naam(p.id),
     'naam_path', (select path from public.naam_videos where user_id = p.id))
   from public.profiles p where p.id = auth.uid() $$;
@@ -225,7 +355,7 @@ begin
   select * into old from public.profiles where id = me;
   -- Fields that are missing from d keep their old value
   n := jsonb_populate_record(old, d - array['id','filters','hidden','created_at','updated_at','show_online',
-        'show_receipts','show_income','show_distance','paused','lang','looking_for']);
+        'show_receipts','show_income','show_distance','paused','lang','looking_for','partner','sun_sign','moon_sign','notices_seen']);
   if old.id is not null then n.dob := old.dob; n.gender := old.gender; end if;   -- fixed after joining
   if n.dob is null or n.gender is null then raise exception 'missing_basics'; end if;
   if private.years(n.dob) < (case when n.gender = 'Man' then 21 else 18 end) then raise exception 'too_young'; end if;
@@ -241,13 +371,14 @@ begin
 
   insert into public.profiles as p (id, name, dob, gender, looking_for, height_cm, marital_status, religion, category, caste,
     subcaste, gotra, mother_tongue, diet, smoking, drinking, education, occupation_type, job_title, company, income_lpa,
-    city, village, native_place, lat, lng, family_type, about, interests, photos, guru_name, guru_place, upadesh, last_sthan)
+    city, village, native_place, lat, lng, family_type, about, interests, photos, guru_name, guru_place, upadesh, last_sthan,
+    birth_time, birth_unknown, moon_pick)
   values (me, trim(n.name), n.dob, n.gender,
     case n.gender when 'Man' then 'Woman' when 'Woman' then 'Man' else 'All' end,
     n.height_cm, n.marital_status, n.religion, n.category, n.caste, n.subcaste, n.gotra, n.mother_tongue, n.diet, n.smoking,
     n.drinking, n.education, n.occupation_type, n.job_title, n.company, n.income_lpa, n.city, n.village, n.native_place,
     n.lat, n.lng, n.family_type, n.about, coalesce(n.interests,'{}'), n.photos, trim(n.guru_name), trim(n.guru_place),
-    n.upadesh, n.last_sthan)
+    n.upadesh, n.last_sthan, n.birth_time, coalesce(n.birth_unknown, false), n.moon_pick)
   on conflict (id) do update set name=excluded.name, height_cm=excluded.height_cm, marital_status=excluded.marital_status,
     religion=excluded.religion, category=excluded.category, caste=excluded.caste, subcaste=excluded.subcaste, gotra=excluded.gotra,
     mother_tongue=excluded.mother_tongue, diet=excluded.diet, smoking=excluded.smoking, drinking=excluded.drinking,
@@ -255,9 +386,41 @@ begin
     income_lpa=excluded.income_lpa, city=excluded.city, village=excluded.village, native_place=excluded.native_place,
     lat=excluded.lat, lng=excluded.lng, family_type=excluded.family_type, about=excluded.about, interests=excluded.interests,
     photos=excluded.photos, guru_name=excluded.guru_name, guru_place=excluded.guru_place, upadesh=excluded.upadesh,
-    last_sthan=excluded.last_sthan, updated_at=now();
+    last_sthan=excluded.last_sthan, birth_time=excluded.birth_time, birth_unknown=excluded.birth_unknown, moon_pick=excluded.moon_pick,
+    updated_at=now();
   return public.get_me();
 end $$;
+
+-- Shows the signs while someone is still typing their birth details
+create or replace function public.zodiac(p_dob date, p_time time default null) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is not null and p_dob between '1900-01-01' and current_date then private.zodiac(p_dob, p_time) else '{}' end $$;
+
+create or replace function public.save_birth(p_time time default null, p_moon text default null) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles set birth_time = p_time, birth_unknown = p_time is null, moon_pick = p_moon, updated_at = now() where id = auth.uid();
+  return public.get_me();
+end $$;
+
+create or replace function public.save_partner(p jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles set partner = private.clean_partner(p), updated_at = now() where id = auth.uid();
+  return public.get_me();
+end $$;
+
+-- ───────────────────────── Notification centre ─────────────────────────
+-- Members see the updates that came out after they joined
+create or replace function public.my_notices() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('needs', private.needs(me), 'items', coalesce((
+    select jsonb_agg(to_jsonb(n) - 'active' || jsonb_build_object('fresh', n.created_at > me.notices_seen) order by n.created_at desc, n.id desc)
+    from (select * from public.notices where active and created_at > me.created_at and created_at <= now() order by created_at desc, id desc limit 50) n), '[]'))
+  from public.profiles me where me.id = auth.uid() $$;
+
+create or replace function public.seen_notices() returns void
+language sql security definer set search_path = '' as $$ update public.profiles set notices_seen = now() where id = auth.uid() $$;
 
 create or replace function public.save_settings(d jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -313,6 +476,7 @@ language sql stable security definer set search_path = '' as $$
     and (p.looking_for = 'All' or p.looking_for = me.gender)
     and not exists (select 1 from public.swipes s where s.swiper = me.id and s.target = p.id)
     and not private.is_blocked(me.id, p.id)
+    and private.passes(me.partner, p)              -- people who miss one of my must-haves are not shown to me
     and private.years(p.dob) between greatest(18, coalesce((f->>'age_min')::int, 18)) and coalesce((f->>'age_max')::int, 100)
     and (not strict or (
           private.picked(f,'city',p.city) and private.picked(f,'religion',p.religion)
@@ -342,6 +506,8 @@ language sql stable security definer set search_path = '' as $$
       + cardinality(array(select unnest(c.interests) intersect select unnest(me.interests))) * 0.5
       + (case when c.city = me.city then 1 else 0 end)
       + (case when c.created_at > now() - interval '7 days' then 1 else 0 end)
+      + coalesce(private.fit_score(private.fit(me.partner, c) || private.fit(c.partner, me)), 50) / 25.0
+      - (case when private.passes(c.partner, me) then 0 else 3 end)
       + ('x' || substr(md5(c.id::text || me.id::text || current_date::text),1,6))::bit(24)::int / 8388608.0 as rank
     from private.candidates(f, true) c order by rank desc limit least(greatest(lim,1),50)) x
   where me.id = auth.uid() $$;
@@ -350,7 +516,8 @@ create or replace function public.for_you() returns jsonb
 language sql stable security definer set search_path = '' as $$
   with me as (select * from public.profiles where id = auth.uid()),
   scored as (
-    select c, me.filters f,
+    select c, me.filters f, private.passes(c.partner, me) i_pass,
+      private.fit_score(private.fit(me.partner, c) || private.fit(c.partner, me)) fit,
       cardinality(array(select unnest(c.interests) intersect select unnest(me.interests))) shared,
       private.km(me.lat, me.lng, c.lat, c.lng) km, me.city my_city, me.mother_tongue my_tongue, me.diet my_diet,
       me.guru_place my_guru_place, me.education my_edu, abs(private.years(c.dob) - private.years(me.dob)) gap,
@@ -363,8 +530,10 @@ language sql stable security definer set search_path = '' as $$
       + (case when (c).mother_tongue = my_tongue then 1 else 0 end) + (case when (c).diet = my_diet then 1 else 0 end)
       + (case when lower((c).guru_place) = lower(my_guru_place) then 3 else 0 end)
       + (case when (c).education = my_edu then 1 else 0 end) + (case when gap <= 4 then 1 else 0 end)
+      + coalesce(fit, 50) / 20.0 - (case when i_pass then 0 else 4 end)
       + (case when fits then 3 else 0 end) + (case when (c).created_at > now() - interval '7 days' then 1 else 0 end) as score,
       array_remove(array[
+        case when fit >= 80 and i_pass then 'fit:' || fit end,
         case when lower((c).guru_place) = lower(my_guru_place) then 'guru_place' end,
         case when shared > 0 then 'interests:' || shared end,
         case when (c).city = my_city then 'city' end,
@@ -376,7 +545,7 @@ language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'people', coalesce((select jsonb_agg(private.card(r.c, me) || jsonb_build_object('reasons', r.reasons) order by r.score desc)
                         from ranked r, me), '[]'),
-    'likes', (select count(*) from public.swipes s, me where s.target = me.id and s.liked
+    'likes', (select count(*) from public.swipes s join public.profiles l on l.id = s.swiper, me where s.target = me.id and s.liked and private.passes(me.partner, l)
               and not exists (select 1 from public.swipes m where m.swiper = me.id and m.target = s.swiper)
               and not private.is_blocked(me.id, s.swiper))) $$;
 
@@ -576,7 +745,7 @@ end $$;
 -- ───────────────────────── Locks ─────────────────────────
 do $$ declare t text; begin
   foreach t in array array['profiles','directory','presence','swipes','matches','messages','reactions','match_reads',
-                           'naam_videos','naam_votes','blocks','reports'] loop
+                           'naam_videos','naam_votes','blocks','reports','notices'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
